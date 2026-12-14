@@ -37,4 +37,4 @@ Step by step: [boing.land/folio/setup](https://boing.land/folio/setup/).
 
 <p align="center"><a href="https://boing.land/folio/"><b>boing.land/folio</b></a> · <a href="https://boing.land/apps/">All the apps</a> · <a href="https://boing.land/journal/">Journal</a> · <a href="LICENSE">License</a></p>
 
-<p align="center">Free for personal use (PolyForm Noncommercial 1.0.0): read it, change it, share it, just don't sell it.<br>Made at <a href="https://boing.land"><b>boing.land</b></a>. Real software by one person.</p>
+<p align="center">Free for artists (PolyForm Noncommercial 1.0.0, with one added permission): use it to show and sell your own work; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://boing.land"><b>boing.land</b></a>. Real software by one person.</p>
