@@ -1,3 +1,4 @@
+@import url("print-buttons.css");
 .app-folio{--accent:#B0400D}
 .app-folio .app-top h1{--tw:3.1}
 .app-folio .btn::before{background:var(--accent);box-shadow:0 0 0 3px rgba(176,64,13,.22)}
@@ -112,3 +113,8 @@
  .sg-go .btn{justify-content:center;min-height:52px}
  .sg-go p{max-width:none}
 }
+.sg-go.sg-output{flex-direction:column;align-items:stretch;gap:12px}
+.sg-output p{max-width:none}
+@media(max-width:359px){.app-folio header nav{gap:10px;font-size:14px}}
+#fo-confirm .fo-link{display:inline-flex;align-items:center;min-height:40px;padding-inline:6px}
+#fo-confirm{color:#515154}

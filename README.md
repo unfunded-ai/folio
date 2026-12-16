@@ -21,17 +21,22 @@ Nothing is uploaded. Everything happens in your own browser.
 - **Sizes in both units.** Type them once in inches or centimetres. Folio prints both.
 - **One switch for prices.** Show them, say "Price on request", or leave them out. Sold and reserved works say so.
 - **Small enough to email.** The page tells you the size before you send.
-- **It remembers your works.** Next time, change the order, swap a few, write a new name on the cover, and send.
+- **Print or download.** Choose **Print now** for the whole lookbook or **Download the PDF** for a copy to send.
+- **Keep an editable copy.** Save a Folio file to change the selection or the name on the cover next time.
 
 ## Use it
 
 At [boing.land/folio](https://boing.land/folio/), or from this folder: download it (green **Code** button, then **Download ZIP**), unzip, and double-click `index.html`. It works offline.
 
-Step by step: [boing.land/folio/setup](https://boing.land/folio/setup/).
+Folio starts fresh each time. Choose **Save a Folio file** before leaving or refreshing the page. The file includes your details and photographs. Keep it private. Choose **Open a saved file** to edit it again.
+
+On a shared device, choose **Finish and clear** and confirm when you are done. This clears the page. Your downloaded files stay on the device, so take them with you.
+
+Read the [step-by-step guide](https://boing.land/folio/setup/).
 
 ## What is here
 
-`index.html` is the lookbook maker on its own. `folio.js` and `folio-app.js` make the preview and the PDF, with [jsPDF](https://github.com/parallax/jsPDF) (MIT). The sample pictures show a made-up artist.
+`index.html` is the lookbook maker on its own. `folio.js` and `folio-app.js` make the preview and the PDF, with [jsPDF](https://github.com/parallax/jsPDF) (MIT). `assets/print.js` uses the same page layout for direct printing. The sample pictures show a made-up artist.
 
 ---
 

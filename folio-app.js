@@ -1,7 +1,7 @@
 /* Folio · the maker on boing.land/folio/ (13 Dec 2026). Uses the engine in folio.js.
  * Three steps: your details, your works, the look. A live preview beside it, page by page.
  * Until the artist adds a photograph, the preview shows a sample lookbook (Alex Rowan, a made-up artist).
- * Everything stays in this browser (IndexedDB). Nothing is sent anywhere. */
+ * Edits live only on this page. The artist chooses which files to save and open. */
 (function () {
 	'use strict';
 	var F = window.Folio;
@@ -58,13 +58,11 @@
 	pvPrev.addEventListener('click', function () { if (page > 0) { page--; drawPreview(); } });
 	pvNext.addEventListener('click', function () { page++; drawPreview(); });
 
-	/* ---------- Saving in this browser (a moment after each change) ---------- */
-	var saveT = 0;
+	/* A new session invalidates unfinished photo, file and PDF jobs. */
+	var generation = 0;
 	function changed(redrawList) {
 		if (redrawList) { drawWorks(); }
 		drawPreview();
-		clearTimeout(saveT);
-		saveT = setTimeout(function () { F.store.save(state.settings, state.works).catch(function () {}); }, 400);
 	}
 
 	/* ---------- Step 1 and 3: the settings ---------- */
@@ -89,7 +87,7 @@
 	function workCard(w, i) {
 		var u = state.settings.unit === 'cm' ? 'cm' : 'in';
 		var f = function (key, label, cls, attrs) {
-			return '<label class="fo-field' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><input type="text" data-w="' + key + '" value="' + esc(w[key]) + '"' + (attrs || '') + '></label>';
+			return '<label class="fo-field' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><input type="text" autocomplete="off" data-w="' + key + '" value="' + esc(w[key]) + '"' + (attrs || '') + '></label>';
 		};
 		return '<li class="fo-work" data-id="' + w.id + '">' +
 			'<div class="fo-work-top"><img src="' + esc(w.image) + '" alt=""><div class="fo-work-head"><b>' + esc(w.title || 'Untitled') + '</b><span>Work ' + (i + 1) + ' of ' + state.works.length + '</span></div>' +
@@ -99,7 +97,7 @@
 			f('height', 'Height, ' + u, '', ' inputmode="decimal"') + f('width', 'Width, ' + u, '', ' inputmode="decimal"') + f('depth', 'Depth, ' + u + ', optional', '', ' inputmode="decimal"') +
 			f('price', 'Price', '', ' placeholder="$3,400"') +
 			'<div class="fo-field"><span>Status</span><div class="fo-seg fo-seg3">' + STATUS.map(function (s) { return '<button type="button" data-status="' + s[0] + '" aria-pressed="' + (w.status === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div></div>' +
-			'<label class="fo-field fo-wide"><span>A few words about the work, optional</span><textarea rows="3" data-w="description">' + esc(w.description) + '</textarea></label>' +
+			'<label class="fo-field fo-wide"><span>A few words about the work, optional</span><textarea rows="3" autocomplete="off" data-w="description">' + esc(w.description) + '</textarea></label>' +
 			'</div></li>';
 	}
 	function drawWorks() {
@@ -138,52 +136,104 @@
 		picker.value = '';
 		if (!files.length) { return; }
 		say('Adding ' + files.length + (files.length === 1 ? ' photograph' : ' photographs') + '…');
-		var first = state.works.length;
+		var first = state.works.length, job = generation;
 		files.reduce(function (p, file) {
 			return p.then(function () {
-				return F.workFromFile(file).then(function (w) { state.works.push(w); }, function () { say(file.name + ' could not be read. Use a JPEG or PNG.'); });
+				if (job !== generation) { return; }
+				return F.workFromFile(file).then(function (w) {
+					if (job === generation) { state.works.push(w); }
+				}, function () {
+					if (job === generation) { say(file.name + ' could not be read. Use a JPEG or PNG.'); }
+				});
 			});
 		}, Promise.resolve()).then(function () {
+			if (job !== generation) { return; }
 			if (msg.textContent.indexOf('could not') < 0) { say(''); }
 			page = first + 1; changed(true);
 		});
 	});
 
-	/* ---------- Download, save as a file, open a file, start over ---------- */
-	var dl = $('[data-fo-download]');
+	/* ---------- Explicit files and session controls ---------- */
+	var printBtn = $('[data-fo-print]');
+	var dl = $('[data-fo-download]'), dlLabel = dl.textContent, pdfTimer;
+	var opener = $('[data-fo-import]'), clear = $('[data-fo-clear]');
+	var ask = $('[data-fo-confirm]'), cancel = $('[data-fo-cancel]');
+	function hasEdits() {
+		var defaults = F.defaults();
+		return state.works.length > 0 || Object.keys(defaults).some(function (key) {
+			return defaults[key] !== state.settings[key];
+		});
+	}
+	function startSession(data) {
+		generation++;
+		F.store.release();
+		if (window.BoingPrint) window.BoingPrint.clear();
+		printBtn.disabled = false;
+		clearTimeout(pdfTimer);
+		dl.disabled = false; dl.textContent = dlLabel;
+		picker.value = ''; opener.value = '';
+		ask.hidden = true; clear.setAttribute('aria-expanded', 'false');
+		state = data || { settings: F.defaults(), works: [] };
+		page = 0;
+		say(''); fillSettings(); changed(true);
+	}
+	printBtn.addEventListener('click', async function () {
+		if (!state.works.length) { say('Add at least one photograph first.'); picker.focus(); return; }
+		var current = generation;
+		printBtn.disabled = true;
+		say('');
+		try { await F.print(state.settings, state.works); }
+		catch (e) {
+			if (current === generation) say('The print window could not open. Download the PDF to print your lookbook.');
+		} finally {
+			if (current === generation) printBtn.disabled = false;
+		}
+	});
 	dl.addEventListener('click', function () {
 		if (!state.works.length) { say('Add at least one photograph first.'); picker.focus(); return; }
-		var label = dl.textContent; dl.disabled = true; dl.textContent = 'Making the PDF';
-		setTimeout(function () {
+		dl.disabled = true; dl.textContent = 'Making the PDF';
+		pdfTimer = setTimeout(function () {
 			try { F.download(state.settings, state.works); say(''); }
-			catch (e) { say('The PDF could not be made. Refresh the page and try again.'); }
-			dl.disabled = false; dl.textContent = label;
+			catch (e) { say('The PDF could not be made. Save a Folio file before refreshing the page.'); }
+			dl.disabled = false; dl.textContent = dlLabel;
 		}, 30);
 	});
 	$('[data-fo-export]').addEventListener('click', function () {
-		if (!state.works.length) { say('There is nothing to save yet.'); return; }
+		if (!hasEdits()) { say('Add your details or a photograph first.'); return; }
 		F.store.exportFile(state.settings, state.works); say('');
 	});
-	var opener = $('[data-fo-import]');
 	opener.addEventListener('change', function () {
 		var file = opener.files && opener.files[0]; opener.value = '';
 		if (!file) { return; }
-		F.store.importFile(file).then(function (d) { state = d; page = 0; fillSettings(); say(''); changed(true); }, function (e) { say(e.message); });
+		var job = generation;
+		F.store.importFile(file).then(function (d) {
+			if (job !== generation) { return; }
+			if (hasEdits() && !window.confirm('Open this Folio file and replace the current lookbook? Unsaved changes will be lost.')) { return; }
+			startSession(d);
+		}, function (e) { if (job === generation) { say(e.message); } });
 	});
-	var clear = $('[data-fo-clear]'), clearT = 0;
+	function cancelClear() {
+		ask.hidden = true; clear.setAttribute('aria-expanded', 'false'); clear.focus();
+	}
 	clear.addEventListener('click', function () {
-		if (!clear.classList.contains('armed')) {
-			clear.classList.add('armed'); clear.textContent = 'Click again to clear everything';
-			clearT = setTimeout(function () { clear.classList.remove('armed'); clear.textContent = 'Start over'; }, 4000);
-			return;
-		}
-		clearTimeout(clearT); clear.classList.remove('armed'); clear.textContent = 'Start over';
-		state = { settings: F.defaults(), works: [] }; page = 0; fillSettings(); say(''); changed(true);
+		if (!ask.hidden) { cancelClear(); return; }
+		ask.hidden = false; clear.setAttribute('aria-expanded', 'true'); cancel.focus();
+	});
+	cancel.addEventListener('click', cancelClear);
+	ask.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape') { e.preventDefault(); cancelClear(); }
+	});
+	$('[data-fo-finish]').addEventListener('click', function () {
+		startSession();
+		$('[data-s="artist"]').focus();
 	});
 
-	/* ---------- Start: bring back what was saved in this browser ---------- */
-	fillSettings(); drawWorks(); drawPreview();
-	F.store.load().then(function (d) {
-		if (d) { state = d; fillSettings(); drawWorks(); drawPreview(); }
-	}).catch(function () {});
+	/* Clear before a history snapshot. A file picker can hide the tab without leaving it. */
+	startSession();
+	window.addEventListener('pagehide', function () { startSession(); });
+	window.addEventListener('pageshow', function (e) {
+		if (e.persisted) { startSession(); }
+		/* History traversal can restore form values just after pageshow. */
+		setTimeout(function () { fillSettings(); picker.value = ''; opener.value = ''; }, 0);
+	});
 })();

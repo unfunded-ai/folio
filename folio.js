@@ -360,13 +360,23 @@
 		});
 	}
 
-	Folio.makePdf = function (settings, works) {
+	function blankDocument(size) {
 		var J = lib();
-		var size = pageSize(settings);
-		var doc = new J({
+		return new J({
 			unit: 'pt', format: [size[0], size[1]], compress: true,
 			orientation: size[0] > size[1] ? 'landscape' : 'portrait'
 		});
+	}
+
+	Folio.print = function (settings, works) {
+		var doc = blankDocument(pageSize(settings));
+		return root.BoingPrint.print(doc, Folio.pageCount(works), function (page, i) {
+			drawPage(page, Folio.layoutPage(settings, works, i));
+		});
+	};
+
+	Folio.makePdf = function (settings, works) {
+		var size = pageSize(settings), doc = blankDocument(size);
 		var n = Folio.pageCount(works);
 		for (var i = 0; i < n; i++) {
 			if (i > 0) { doc.addPage([size[0], size[1]], size[0] > size[1] ? 'landscape' : 'portrait'); }
@@ -435,7 +445,7 @@
 			if (it.k === 'rect') {
 				out.push('<div style="position:absolute;left:' + pc(it.x, W) + ';top:' + pc(it.y, H) + ';width:' + pc(it.w, W) + ';height:' + pc(it.h, H) + ';background:rgb(' + it.fill.join(',') + ');"></div>');
 			} else if (it.k === 'img') {
-				out.push('<img alt="" src="' + it.src + '" style="position:absolute;display:block;left:' + pc(it.x, W) + ';top:' + pc(it.y, H) + ';width:' + pc(it.w, W) + ';height:' + pc(it.h, H) + ';">');
+				out.push('<img alt="" src="' + esc(it.src) + '" style="position:absolute;display:block;left:' + pc(it.x, W) + ';top:' + pc(it.y, H) + ';width:' + pc(it.w, W) + ';height:' + pc(it.h, H) + ';">');
 			} else {
 				out.push('<div style="position:absolute;white-space:pre;line-height:1;left:' + pc(it.x, W) + ';top:' + pc(it.y + it.size * TOP_NUDGE, H) +
 					';font-family:' + FONTS[it.font] + ';font-style:' + it.style + ';font-size:' + px(it.size) +
@@ -489,69 +499,39 @@
 		});
 	};
 
-	/* ---------- Store: IndexedDB in this browser, plus a .folio.json file ---------- */
-	var DB_NAME = 'folio', STORE = 'kv';
-
-	function openDb() {
-		return new Promise(function (resolve, reject) {
-			if (!root.indexedDB) { reject(new Error('This browser cannot save here.')); return; }
-			var req = root.indexedDB.open(DB_NAME, 1);
-			req.onupgradeneeded = function () { req.result.createObjectStore(STORE); };
-			req.onsuccess = function () { resolve(req.result); };
-			req.onerror = function () { reject(req.error); };
-		});
-	}
-	function put(db, key, value) {
-		return new Promise(function (resolve, reject) {
-			var tx = db.transaction(STORE, 'readwrite');
-			tx.objectStore(STORE).put(value, key);
-			tx.oncomplete = function () { resolve(); };
-			tx.onerror = function () { reject(tx.error); };
-		});
-	}
-	function get(db, key) {
-		return new Promise(function (resolve, reject) {
-			var r = db.transaction(STORE, 'readonly').objectStore(STORE).get(key);
-			r.onsuccess = function () { resolve(r.result); };
-			r.onerror = function () { reject(r.error); };
-		});
-	}
-
+	/* ---------- Files chosen by the artist, including older .folio.json exports ---------- */
 	function clean(data) {
-		var s = Folio.defaults(), d = (data && data.settings) || {};
-		Object.keys(s).forEach(function (k) { if (d[k] != null) { s[k] = d[k]; } });
-		if (!PAPER[s.paper]) { s.paper = 'letter'; }
+		if (!data || data.folio !== 1 || !data.settings || typeof data.settings !== 'object' ||
+			Array.isArray(data.settings) || !Array.isArray(data.works)) { throw new Error('Invalid lookbook'); }
+		var s = Folio.defaults(), d = data.settings;
+		Object.keys(s).forEach(function (k) {
+			if (typeof d[k] === 'string' || typeof d[k] === 'number') { s[k] = String(d[k]); }
+		});
+		if (s.paper !== 'a4') { s.paper = 'letter'; }
 		if (s.orient !== 'portrait') { s.orient = 'landscape'; }
 		if (['show', 'request', 'hide'].indexOf(s.price) < 0) { s.price = 'show'; }
 		if (s.unit !== 'cm') { s.unit = 'in'; }
-		var works = ((data && data.works) || []).map(function (w) {
-			var n = Folio.newWork(w);
+		var works = data.works.map(function (w) {
+			/* Folio embeds its own JPEG copies. Never load an address supplied in a file. */
+			if (!w || typeof w.image !== 'string' || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+\/]*={0,2}$/.test(w.image) ||
+				!Number.isInteger(w.w) || !Number.isInteger(w.h) || Math.min(w.w, w.h) < 1 || Math.max(w.w, w.h) > MAX_SIDE) {
+				throw new Error('Invalid photograph');
+			}
+			var n = Folio.newWork();
+			Object.keys(n).forEach(function (k) {
+				if (k !== 'id' && (typeof w[k] === 'string' || typeof w[k] === 'number')) { n[k] = w[k]; }
+			});
 			if (['available', 'sold', 'reserved'].indexOf(n.status) < 0) { n.status = 'available'; }
-			n.w = +n.w || 0; n.h = +n.h || 0;
 			return n;
 		});
 		return { settings: s, works: works };
 	}
 
+	var fileUrls = new Set();
 	Folio.store = {
-		save: function (settings, works) {
-			return openDb().then(function (db) {
-				return put(db, 'settings', settings).then(function () { return put(db, 'works', works); });
-			});
-		},
-		load: function () {
-			return openDb().then(function (db) {
-				return get(db, 'settings').then(function (s) {
-					return get(db, 'works').then(function (w) {
-						return (s || w) ? clean({ settings: s, works: w }) : null;
-					});
-				});
-			});
-		},
-		clear: function () {
-			return openDb().then(function (db) {
-				return put(db, 'settings', null).then(function () { return put(db, 'works', null); });
-			});
+		release: function () {
+			fileUrls.forEach(function (url) { URL.revokeObjectURL(url); });
+			fileUrls.clear();
 		},
 		// One file with everything, pictures inside.
 		exportBlob: function (settings, works) {
@@ -562,11 +542,14 @@
 			var blob = Folio.store.exportBlob(settings, works);
 			var a = document.createElement('a');
 			var base = str(settings.title) || str(settings.artist) || 'Lookbook';
-			a.href = URL.createObjectURL(blob);
+			var url = a.href = URL.createObjectURL(blob);
+			fileUrls.add(url);
 			a.download = base.replace(/[\\\/:*?"<>|]+/g, ' ').trim() + '.folio.json';
 			document.body.appendChild(a);
-			a.click();
-			setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+			try { a.click(); } finally {
+				a.remove();
+				setTimeout(function () { if (fileUrls.delete(url)) URL.revokeObjectURL(url); }, 1000);
+			}
 			return blob;
 		},
 		importFile: function (file) {
@@ -575,7 +558,6 @@
 				r.onload = function () {
 					try {
 						var data = JSON.parse(r.result);
-						if (!data || !data.folio || !data.settings) { throw new Error('bad'); }
 						resolve(clean(data));
 					} catch (e) {
 						reject(new Error('This is not a Folio file.'));

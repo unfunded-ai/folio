@@ -1,0 +1,30 @@
+:is(#desk .downloadLine,.sg-actions){
+ display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;align-items:stretch;container-type:inline-size
+}
+:is(#desk .downloadLine,.sg-actions)>button{
+ display:inline-flex;align-items:center;justify-content:center;width:100%;min-width:0;
+ min-height:50px;padding:8px 6px;border:0;border-radius:22px;gap:9px;
+ font:600 16px/1.2 SF,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ letter-spacing:-.01em;color:#0B0B0F;white-space:nowrap;background:#E8E8ED;
+ box-shadow:none;transform:none;cursor:pointer
+}
+:is(#desk .downloadLine,.sg-actions)>button:is(.smPrint,.print-now){
+ background:white;gap:8px;border:1px solid #D2D2D7
+}
+:is(#desk .downloadLine,.sg-actions)>button:hover:not(:disabled){background-color:#DCDCE1}
+:is(#desk .downloadLine,.sg-actions)>button:focus-visible{outline:2px solid var(--accent,#f45522);outline-offset:3px}
+:is(#desk .downloadLine,.sg-actions)>button:disabled{opacity:.48;cursor:default}
+#desk .downloadLine .download i,.sg-actions button.btn::before{
+ flex:none;width:8px;height:8px;background:var(--accent,#f45522);border-radius:50%;box-shadow:none
+}
+@media(max-width:1000px){
+ :is(#desk .downloadLine,.sg-actions)>button{font-size:15px}
+}
+@media(max-width:760px){
+ :is(#desk .downloadLine,.sg-actions)>button{font-size:14px;padding:8px 4px}
+}
+@container(max-width:350px){
+ :is(#desk .downloadLine,.sg-actions)>button{font-size:14px}
+ #desk .downloadLine .download i,.sg-actions button.btn::before{display:none}
+}
+@container(max-width:265px){:is(#desk .downloadLine,.sg-actions)>button svg{display:none}}

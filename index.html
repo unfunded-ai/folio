@@ -14,29 +14,29 @@
  <div class="sg-head">
   <h2>Make yours</h2>
   <p class="big">Three steps. Watch it appear.</p>
-  <p>The lookbook <span class="fo-wide-only">on the right</span><span class="fo-narrow-only">below</span> changes as you type. Until you add your own photographs it shows a sample by a made-up artist.</p>
+  <p>The lookbook <span class="fo-wide-only">on the right</span><span class="fo-narrow-only">below</span> changes as you type. The sample changes to your work when you add a photograph. Save a Folio file before leaving or refreshing this page to keep your changes.</p>
  </div>
  <div class="fo-grid">
   <div class="fo-form">
    <fieldset class="fo-step">
     <legend>Your details</legend>
     <div class="fo-fields">
-     <label class="fo-field"><span>Your name</span><input type="text" data-s="artist" autocomplete="name" placeholder="Alex Rowan"></label>
-     <label class="fo-field"><span>Studio name, optional</span><input type="text" data-s="studio" autocomplete="organization" placeholder="Alex Rowan Studio"></label>
-     <label class="fo-field"><span>Title of the selection</span><input type="text" data-s="title" placeholder="Gravity and Line"></label>
-     <label class="fo-field"><span>Line under the title, optional</span><input type="text" data-s="subtitle" placeholder="Paintings"></label>
-     <label class="fo-field"><span>Prepared for, optional</span><input type="text" data-s="preparedFor" placeholder="The collector's name"></label>
-     <label class="fo-field"><span>Year</span><input type="text" data-s="year" inputmode="numeric"></label>
-     <label class="fo-field fo-wide"><span>A few words for the cover, optional</span><textarea rows="3" data-s="intro" placeholder="Six paintings shaped by weight, movement and the irreversibility of a final line."></textarea></label>
-     <label class="fo-field"><span>Email</span><input type="email" data-s="email" autocomplete="email" placeholder="studio@yourname.com"></label>
-     <label class="fo-field"><span>Website, optional</span><input type="text" data-s="website" inputmode="url" placeholder="yourname.com"></label>
-     <label class="fo-field"><span>Phone, optional</span><input type="tel" data-s="phone" autocomplete="tel"></label>
+     <label class="fo-field"><span>Your name</span><input autocomplete="off" type="text" data-s="artist" placeholder="Alex Rowan"></label>
+     <label class="fo-field"><span>Studio name, optional</span><input autocomplete="off" type="text" data-s="studio" placeholder="Alex Rowan Studio"></label>
+     <label class="fo-field"><span>Title of the selection</span><input autocomplete="off" type="text" data-s="title" placeholder="Gravity and Line"></label>
+     <label class="fo-field"><span>Line under the title, optional</span><input autocomplete="off" type="text" data-s="subtitle" placeholder="Paintings"></label>
+     <label class="fo-field"><span>Prepared for, optional</span><input autocomplete="off" type="text" data-s="preparedFor" placeholder="The collector's name"></label>
+     <label class="fo-field"><span>Year</span><input autocomplete="off" type="text" data-s="year" inputmode="numeric"></label>
+     <label class="fo-field fo-wide"><span>A few words for the cover, optional</span><textarea autocomplete="off" rows="3" data-s="intro" placeholder="Six paintings shaped by weight, movement and the irreversibility of a final line."></textarea></label>
+     <label class="fo-field"><span>Email</span><input autocomplete="off" type="email" data-s="email" placeholder="studio@yourname.com"></label>
+     <label class="fo-field"><span>Website, optional</span><input autocomplete="off" type="text" data-s="website" inputmode="url" placeholder="yourname.com"></label>
+     <label class="fo-field"><span>Phone, optional</span><input autocomplete="off" type="tel" data-s="phone"></label>
     </div>
    </fieldset>
    <fieldset class="fo-step">
     <legend>Your works</legend>
     <div class="fo-addrow">
-     <label class="fo-add"><span data-fo-add>Add photographs</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-fo-photos></label>
+     <label class="fo-add"><span data-fo-add>Add photographs</span><input autocomplete="off" type="file" accept="image/jpeg,image/png,image/webp" multiple data-fo-photos></label>
      <p>Pick several at once. Each photograph becomes one page. JPEG or PNG.</p>
     </div>
     <div class="fo-field fo-unit"><span>Sizes typed in</span><div class="fo-seg"><button type="button" data-set="unit" value="in" aria-pressed="true">Inches</button><button type="button" data-set="unit" value="cm" aria-pressed="false">Centimetres</button></div></div>
@@ -51,21 +51,23 @@
     </div>
    </fieldset>
    <div class="fo-get">
-    <div class="sg-go"><button type="button" class="btn" data-fo-download>Download the PDF</button><p data-fo-size></p></div>
+    <div class="sg-go sg-output"><div class="sg-actions"><button type="button" class="btn" data-fo-download>Download the PDF</button><button type="button" class="print-now" data-fo-print><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H3v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7h-3M6 14h12v7H6zM17 11h1"/></svg>Print now</button></div><p data-fo-size></p></div>
     <p class="fo-msg" role="alert" data-fo-msg></p>
-    <p class="fo-keep">Your works are kept in this browser for next time, and nowhere else. <button type="button" class="fo-link" data-fo-export>Save them as a file</button> · <label class="fo-link">Open a saved file<input type="file" accept=".json,application/json" data-fo-import></label> · <button type="button" class="fo-link" data-fo-clear>Start over</button></p>
+    <p class="fo-keep"><button type="button" class="fo-link" data-fo-export>Save a Folio file</button> · <label class="fo-link">Open a saved file<input autocomplete="off" type="file" accept=".json,application/json" data-fo-import></label> · <button type="button" class="fo-link" data-fo-clear aria-expanded="false" aria-controls="fo-confirm">Finish and clear</button></p>
+    <p class="fo-keep" id="fo-confirm" data-fo-confirm hidden role="group" aria-labelledby="fo-question"><span id="fo-question">Clear this lookbook and your details from the page? Unsaved changes will be lost. This cannot be undone. Saved files stay on your device.</span><br><button type="button" class="fo-link" data-fo-cancel>Cancel</button> · <button type="button" class="fo-link armed" data-fo-finish>Finish and clear</button></p>
    </div>
   </div>
   <div class="fo-preview-col">
    <div class="fo-preview-bar"><p data-fo-page>Cover</p><div class="fo-pager"><button type="button" data-fo-prev aria-label="Previous page">Previous</button><button type="button" data-fo-next aria-label="Next page">Next</button></div></div>
    <div class="fo-preview"><div class="fo-page-wrap" data-fo-preview></div></div>
-   <p class="fo-sample" data-fo-sample>Sample lookbook. Add your photographs in step 2 to make your own.</p>
+   <p class="fo-sample" data-fo-sample>Sample lookbook. Press Add photographs, under Your works, to make your own.</p>
   </div>
  </div>
 </section>
 </main>
 
 <script src="jspdf.umd.min.js" defer></script>
+<script src="assets/print.js" defer></script>
 <script src="folio.js" defer></script>
 <script src="folio-app.js" defer></script>
 </body>
