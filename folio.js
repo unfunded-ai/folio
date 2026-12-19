@@ -324,7 +324,7 @@
 		[str(s.email), str(s.website), str(s.phone)].filter(Boolean).forEach(function (c) {
 			b.textAt(c, cx, y, { size: 11, color: [30, 30, 30], align: 'center' }); y += 17;
 		});
-		b.textAt('Made with Folio \u00b7 unfunded.ai', cx, H - 62, { size: 6.5, color: [170, 170, 170], cs: 0.4, align: 'center' });
+		// no credit line on the artist's lookbook
 		footer(b, s, W, H);
 		return b.items;
 	}
