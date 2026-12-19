@@ -4,7 +4,7 @@
 
 <p align="center"><b>A lookbook maker. A beautiful PDF of your work, ready to send to a collector or a gallery.</b></p>
 
-<p align="center"><a href="https://boing.land/folio/"><b>boing.land/folio</b></a> · Use it now, nothing to install · Any web browser</p>
+<p align="center"><a href="https://unfunded.ai/folio/"><b>unfunded.ai/folio</b></a> · Use it now, nothing to install · Any web browser</p>
 
 ---
 
@@ -26,13 +26,13 @@ Nothing is uploaded. Everything happens in your own browser.
 
 ## Use it
 
-At [boing.land/folio](https://boing.land/folio/), or from this folder: download it (green **Code** button, then **Download ZIP**), unzip, and double-click `index.html`. It works offline.
+At [unfunded.ai/folio](https://unfunded.ai/folio/), or from this folder: download it (green **Code** button, then **Download ZIP**), unzip, and double-click `index.html`. It works offline.
 
 Folio starts fresh each time. Choose **Save a Folio file** before leaving or refreshing the page. The file includes your details and photographs. Keep it private. Choose **Open a saved file** to edit it again.
 
 On a shared device, choose **Finish and clear** and confirm when you are done. This clears the page. Your downloaded files stay on the device, so take them with you.
 
-Read the [step-by-step guide](https://boing.land/folio/setup/).
+Read the [step-by-step guide](https://unfunded.ai/folio/setup/).
 
 ## What is here
 
@@ -40,6 +40,6 @@ Read the [step-by-step guide](https://boing.land/folio/setup/).
 
 ---
 
-<p align="center"><a href="https://boing.land/folio/"><b>boing.land/folio</b></a> · <a href="https://boing.land/apps/">All the apps</a> · <a href="https://boing.land/journal/">Journal</a> · <a href="LICENSE">License</a></p>
+<p align="center"><a href="https://unfunded.ai/folio/"><b>unfunded.ai/folio</b></a> · <a href="https://unfunded.ai/apps/">All the apps</a> · <a href="https://unfunded.ai/journal/">Journal</a> · <a href="LICENSE">License</a></p>
 
-<p align="center">Free for artists (PolyForm Noncommercial 1.0.0, with one added permission): use it to show and sell your own work; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://boing.land"><b>boing.land</b></a>. Real software by one person.</p>
+<p align="center">Free for artists (PolyForm Noncommercial 1.0.0, with one added permission): use it to show and sell your own work; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://unfunded.ai"><b>unfunded.ai</b></a>. Real software by one person.</p>
