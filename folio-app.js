@@ -1,4 +1,4 @@
-/* Folio · the maker on boing.land/folio/ (13 Dec 2026). Uses the engine in folio.js.
+/* Folio · the maker on unfunded.ai/folio/ (13 Dec 2026). Uses the engine in folio.js.
  * Three steps: your details, your works, the look. A live preview beside it, page by page.
  * Until the artist adds a photograph, the preview shows a sample lookbook (Alex Rowan, a made-up artist).
  * Edits live only on this page. The artist chooses which files to save and open. */

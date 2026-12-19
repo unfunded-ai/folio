@@ -1,4 +1,4 @@
-/* Folio · boing.land/folio/ (13 Dec 2026) · the free lookbook maker for artists.
+/* Folio · unfunded.ai/folio/ (13 Dec 2026) · the free lookbook maker for artists.
  * Everything runs in the browser. No network calls of any kind, nothing is sent anywhere.
  *
  * One layout function (layoutPage) turns settings + works into a list of simple drawing
@@ -324,7 +324,7 @@
 		[str(s.email), str(s.website), str(s.phone)].filter(Boolean).forEach(function (c) {
 			b.textAt(c, cx, y, { size: 11, color: [30, 30, 30], align: 'center' }); y += 17;
 		});
-		b.textAt('Made with Folio \u00b7 boing.land', cx, H - 62, { size: 6.5, color: [170, 170, 170], cs: 0.4, align: 'center' });
+		b.textAt('Made with Folio \u00b7 unfunded.ai', cx, H - 62, { size: 6.5, color: [170, 170, 170], cs: 0.4, align: 'center' });
 		footer(b, s, W, H);
 		return b.items;
 	}
