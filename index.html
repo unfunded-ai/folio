@@ -39,7 +39,7 @@
      <label class="fo-add"><span data-fo-add>Add photographs</span><input autocomplete="off" type="file" accept="image/jpeg,image/png,image/webp" multiple data-fo-photos></label>
      <p>Pick several at once. Each photograph becomes one page. JPEG or PNG.</p>
     </div>
-    <div class="fo-field fo-unit"><span>Sizes typed in</span><div class="fo-seg"><button type="button" data-set="unit" value="in" aria-pressed="true">Inches</button><button type="button" data-set="unit" value="cm" aria-pressed="false">Centimetres</button></div></div>
+    <div class="fo-field fo-unit"><span>Sizes typed in</span><div class="fo-seg"><button type="button" data-set="unit" value="in" aria-pressed="true">Inches</button><button type="button" data-set="unit" value="cm" aria-pressed="false">Centimeters</button></div></div>
     <ol class="fo-works" data-fo-works></ol>
    </fieldset>
    <fieldset class="fo-step">
@@ -53,7 +53,7 @@
    <div class="fo-get">
     <div class="sg-go sg-output"><div class="sg-actions"><button type="button" class="btn" data-fo-download>Download the PDF</button><button type="button" class="print-now" data-fo-print><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H3v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7h-3M6 14h12v7H6zM17 11h1"/></svg>Print now</button></div><p data-fo-size></p></div>
     <p class="fo-msg" role="alert" data-fo-msg></p>
-    <p class="fo-keep"><button type="button" class="fo-link" data-fo-export>Save a Folio file</button> · <label class="fo-link">Open a saved file<input autocomplete="off" type="file" accept=".json,application/json" data-fo-import></label> · <button type="button" class="fo-link" data-fo-clear aria-expanded="false" aria-controls="fo-confirm">Finish and clear</button></p>
+    <p class="fo-keep"><button type="button" class="fo-link" data-fo-export>Save a Folio file</button><span class="dot" aria-hidden="true"> · </span><span class="nw"><label class="fo-link">Open a saved file<input autocomplete="off" type="file" accept=".json,application/json" data-fo-import></label></span><span class="dot" aria-hidden="true"> · </span><span class="nw"><button type="button" class="fo-link" data-fo-clear aria-expanded="false" aria-controls="fo-confirm">Finish and clear</button></span></p>
     <p class="fo-keep" id="fo-confirm" data-fo-confirm hidden role="group" aria-labelledby="fo-question"><span id="fo-question">Clear this lookbook and your details from the page? Unsaved changes will be lost. This cannot be undone. Saved files stay on your device.</span><br><button type="button" class="fo-link" data-fo-cancel>Cancel</button> · <button type="button" class="fo-link armed" data-fo-finish>Finish and clear</button></p>
    </div>
   </div>

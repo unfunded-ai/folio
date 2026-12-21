@@ -12,6 +12,43 @@
 
 	var Folio = {};
 
+	/* ---------- Words (21 Dec 2026): the Spanish page (/es/folio/) makes a Spanish lookbook ---------- */
+	var ES = root.document && (root.document.documentElement.lang || '').slice(0, 2) === 'es';
+	Folio.T = ES ? {
+		lookbook: 'Lookbook', studio: 'Estudio', preparedFor: 'Preparado para', work1: 'obra', workN: 'obras', selection: 'Selección del estudio',
+		untitled: 'Sin título', sold: 'Vendida', reserved: 'Reservada', onRequest: 'Precio a consultar', shipping: 'Envío no incluido',
+		thanks: 'Gracias por dedicar tiempo a estas obras. Escribe al estudio para consultar disponibilidad, más imágenes o una visita privada.',
+		inch: 'pulg.', badPicture: 'Este archivo no se pudo leer como imagen.', badLookbook: 'Este archivo de Folio no se pudo leer.',
+		badPhoto: 'Una fotografía de este archivo no se pudo leer.', notFolio: 'Este no es un archivo de Folio.', unreadable: 'Este archivo no se pudo leer.',
+		moveUp: 'Subir', moveDown: 'Bajar', up: 'Subir', down: 'Bajar', remove: 'Quitar', work: 'Obra', status: 'Estado',
+		title: 'Título', year: 'Año', medium: 'Técnica', height: 'Altura', width: 'Ancho', depth: 'Profundidad, %u, opcional', price: 'Precio',
+		words: 'Unas palabras sobre la obra, opcional', available: 'Disponible', workOf: 'Obra %i de %n', cover: 'Portada', last: 'Última página',
+		letter: 'Carta', portrait: 'Vertical', landscape: 'Horizontal', size: 'Unos %s, lo bastante pequeño para enviar por correo.',
+		addPhotos: 'Agregar fotografías', addMore: 'Agregar más fotografías', adding: 'Agregando %n %s…', photo1: 'fotografía', photoN: 'fotografías',
+		unread: 'No se pudo leer: %s. Usa JPEG o PNG.', removed: 'Quitaste «%s».', undo: 'Deshacer',
+		needPhoto: 'Primero agrega al menos una fotografía.', noPrint: 'No se pudo abrir la ventana de impresión. Descarga el PDF para imprimir tu lookbook.',
+		making: 'Haciendo el PDF', downloading: 'Tu lookbook se está descargando.', noPdf: 'No se pudo hacer el PDF. Guarda un archivo de Folio antes de recargar la página.',
+		nothingToSave: 'Primero agrega tus datos o una fotografía.', saved: 'Archivo de Folio guardado. Ábrelo la próxima vez para seguir.',
+		replace: '¿Abrir este archivo de Folio y reemplazar el lookbook actual? Lo que no hayas guardado se perderá.'
+	} : {
+		lookbook: 'Lookbook', studio: 'Studio', preparedFor: 'Prepared for', work1: 'work', workN: 'works', selection: 'Studio selection',
+		untitled: 'Untitled', sold: 'Sold', reserved: 'Reserved', onRequest: 'Price on request', shipping: 'Shipping not included',
+		thanks: 'Thank you for spending time with these works. Contact the studio for availability, further images or a private viewing.',
+		inch: 'in', badPicture: 'This file could not be read as a picture.', badLookbook: 'This Folio file could not be read.',
+		badPhoto: 'A photograph in this file could not be read.', notFolio: 'This is not a Folio file.', unreadable: 'This file could not be read.',
+		moveUp: 'Move up', moveDown: 'Move down', up: 'Up', down: 'Down', remove: 'Remove', work: 'Work', status: 'Status',
+		title: 'Title', year: 'Year', medium: 'Medium', height: 'Height', width: 'Width', depth: 'Depth, %u, optional', price: 'Price',
+		words: 'A few words about the work, optional', available: 'Available', workOf: 'Work %i of %n', cover: 'Cover', last: 'Last page',
+		letter: 'US Letter', portrait: 'Portrait', landscape: 'Landscape', size: 'About %s, small enough to email.',
+		addPhotos: 'Add photographs', addMore: 'Add more photographs', adding: 'Adding %n %s…', photo1: 'photograph', photoN: 'photographs',
+		unread: 'Could not read %s. Use a JPEG or PNG.', removed: 'Removed “%s”.', undo: 'Undo',
+		needPhoto: 'Add at least one photograph first.', noPrint: 'The print window could not open. Download the PDF to print your lookbook.',
+		making: 'Making the PDF', downloading: 'Your lookbook is downloading.', noPdf: 'The PDF could not be made. Save a Folio file before refreshing the page.',
+		nothingToSave: 'Add your details or a photograph first.', saved: 'Folio file saved. Open it next time to carry on.',
+		replace: 'Open this Folio file and replace the current lookbook? Unsaved changes will be lost.'
+	};
+	var T = Folio.T;
+
 	/* ---------- Constants ---------- */
 	var PAPER = { letter: [612, 792], a4: [595.28, 841.89] };   // portrait size in points
 	var MARGIN = 54;                                            // 0.75 in
@@ -59,7 +96,7 @@
 	function fmt(n) { return String(Math.round(n * 10) / 10); }
 
 	function studioName(s) {
-		return str(s.studio) || (str(s.artist) ? str(s.artist) + ' Studio' : '');
+		return str(s.studio) || (str(s.artist) ? (ES ? T.studio + ' ' + str(s.artist) : str(s.artist) + ' ' + T.studio) : '');
 	}
 
 	function pageSize(s) {
@@ -75,7 +112,7 @@
 		var inch = vals.map(function (n) { return typedIn ? n : n / 2.54; });
 		var cm = vals.map(function (n) { return typedIn ? n * 2.54 : n; });
 		function join(a) { return a.map(fmt).join(' x '); }
-		return join(inch) + ' in · ' + join(cm) + ' cm';
+		return join(inch) + ' ' + T.inch + ' · ' + join(cm) + ' cm';
 	};
 
 	function contactLine(s) {
@@ -83,6 +120,18 @@
 	}
 
 	function spacedUpper(t) { return str(t).toUpperCase(); }
+	// (21 Dec 2026) letter-spaced capitals wrapped by their real width, so a long name never runs off the page
+	function spacedLines(t, size, cs, maxW, maxLines) {
+		var out = [], cur = '';
+		t.split(/\s+/).forEach(function (wd) {
+			var next = cur ? cur + ' ' + wd : wd;
+			if (!cur || widthOf(next, 'helvetica', 'normal', size, cs) <= maxW) { cur = next; } else { out.push(cur); cur = wd; }
+		});
+		if (cur) { out.push(cur); }
+		var max = maxLines || 2;
+		if (out.length > max) { out = out.slice(0, max); out[max - 1] = out[max - 1].replace(/\s*\S*$/, '') + '…'; }   // cut text says so
+		return out;
+	}
 
 	/* ---------- Text measuring (uses a scratch jsPDF document) ---------- */
 	var scratch = null;
@@ -121,7 +170,18 @@
 
 	/* ---------- Layout: build the drawing items for one page ---------- */
 	function Builder() { this.items = []; }
+	/* (21 Dec 2026) letters outside the PDF's Western set become their plain form (Ł to L, ő to o), the same in preview and PDF */
+	var WIN = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ', MAP = { 'Ł': 'L', 'ł': 'l', 'Đ': 'D', 'đ': 'd', '№': 'No.', 'ı': 'i', 'Ħ': 'H', 'ħ': 'h' };
+	function latin(t) {
+		return Array.from(String(t)).map(function (c) {
+			if (c.charCodeAt(0) < 256 || WIN.indexOf(c) >= 0) { return c; }
+			if (MAP[c]) { return MAP[c]; }
+			var b = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+			return b.length && b.charCodeAt(0) < 256 ? b : '';
+		}).join('');
+	}
 	Builder.prototype.text = function (t, x, y, o) {
+		t = latin(t);
 		this.items.push({
 			k: 'text', t: t, x: x, y: y, size: o.size, font: o.font || 'helvetica',
 			style: o.style || 'normal', color: o.color || [17, 17, 17], cs: o.cs || 0
@@ -149,8 +209,15 @@
 		if (widthOf(one, 'helvetica', 'normal', 7, 0.8) <= W - 2 * MARGIN) {
 			b.textAt(one, W / 2, H - 38, o);
 		} else {
-			b.textAt(copy, W / 2, H - 44, o);
-			b.textAt(contact, W / 2, H - 33, o);
+			/* (21 Dec 2026) a long email, website and phone never run off the page: the contact parts go on lines that fit */
+			var lines = [copy], cur = '';
+			contact.split(' · ').forEach(function (part) {
+				var next = cur ? cur + ' · ' + part : part;
+				if (!cur || widthOf(next, 'helvetica', 'normal', 7, 0.8) <= W - 2 * MARGIN) { cur = next; } else { lines.push(cur); cur = part; }
+			});
+			if (cur) { lines.push(cur); }
+			lines = lines.slice(0, 3);
+			lines.forEach(function (ln, i) { b.textAt(ln, W / 2, H - 33 - (lines.length - 1 - i) * 11, o); });
 		}
 	}
 
@@ -184,21 +251,29 @@
 			y += 8;
 		}
 		if (str(s.preparedFor)) {
-			b.textAt('Prepared for ' + str(s.preparedFor), cx, y, { size: 11, font: 'times', style: 'italic', color: [70, 70, 70], align: 'center' });
+			b.textAt(T.preparedFor + ' ' + str(s.preparedFor), cx, y, { size: 11, font: 'times', style: 'italic', color: [70, 70, 70], align: 'center' });
 			y += 22;
 		}
 		var n = works.length;
-		var small = n + (n === 1 ? ' work' : ' works') + ' · Studio selection' + (str(s.year) ? ' · ' + str(s.year) : '');
+		var small = n + ' ' + (n === 1 ? T.work1 : T.workN) + ' · ' + T.selection + (str(s.year) ? ' · ' + str(s.year) : '');
 		b.textAt(small, cx, y, { size: 10, font: 'times', style: 'italic', color: [110, 110, 110], align: 'center' });
 
 		// Studio name small at the bottom, contact line under it
 		var studio = spacedUpper(studioName(s));
-		if (studio) {
-			b.textAt(studio, cx, H - 70, { size: 7, color: [130, 130, 130], cs: 2.6, align: 'center' });
+		var contact = contactLine(s), cl = [];
+		if (contact) {   // (21 Dec 2026) long contact details go on lines that fit the page
+			var cur = '';
+			contact.split(' · ').forEach(function (part) {
+				var next = cur ? cur + ' · ' + part : part;
+				if (!cur || widthOf(next, 'helvetica', 'normal', 7, 0.8) <= W - 2 * MARGIN) { cur = next; } else { cl.push(cur); cur = part; }
+			});
+			if (cur) { cl.push(cur); }
+			cl = cl.slice(0, 3);
+			cl.forEach(function (ln, i) { b.textAt(ln, cx, H - 52 + i * 11, { size: 7, color: [150, 150, 150], cs: 0.8, align: 'center' }); });
 		}
-		var contact = contactLine(s);
-		if (contact) {
-			b.textAt(contact, cx, H - 52, { size: 7, color: [150, 150, 150], cs: 0.8, align: 'center' });
+		if (studio) {
+			var sl = spacedLines(studio, 7, 2.6, W - 2 * MARGIN, 2);
+			sl.forEach(function (ln, i) { b.textAt(ln, cx, H - 70 - (sl.length - 1 - i) * 11 - Math.max(0, cl.length - 1) * 11, { size: 7, color: [130, 130, 130], cs: 2.6, align: 'center' }); });
 		}
 		return b.items;
 	}
@@ -208,17 +283,17 @@
 		var b = new Builder();
 		var y = 0;
 		if (str(s.artist)) {
-			b.text(spacedUpper(s.artist), x, y, { size: 7.5, color: [140, 140, 140], cs: 2.2 });
-			y += 24;
+			spacedLines(spacedUpper(s.artist), 7.5, 2.2, w, 2).forEach(function (ln) { b.text(ln, x, y, { size: 7.5, color: [140, 140, 140], cs: 2.2 }); y += 12; });
+			y += 12;
 		}
-		var title = str(work.title) || 'Untitled';
+		var title = str(work.title) || T.untitled;
 		wrap(title, 'helvetica', 'normal', 24, w, TITLE_LINES).forEach(function (ln) {
 			b.text(ln, x, y, { size: 24 }); y += 29;
 		});
 		y += 6;
 		var medium = spacedUpper(work.medium);
 		if (medium) {
-			wrap(medium, 'helvetica', 'normal', 7.5, w, 2).forEach(function (ln) {
+			spacedLines(medium, 7.5, 1.5, w, 2).forEach(function (ln) {
 				b.text(ln, x, y, { size: 7.5, color: [120, 120, 120], cs: 1.5 }); y += 12;
 			});
 		}
@@ -226,7 +301,7 @@
 		var yr = str(work.year);
 		var line2 = [dims, yr].filter(Boolean).join(' · ');
 		if (line2) {
-			wrap(line2, 'helvetica', 'normal', 7.5, w, 2).forEach(function (ln) {
+			spacedLines(line2, 7.5, 1, w, 2).forEach(function (ln) {
 				b.text(ln, x, y, { size: 7.5, color: [120, 120, 120], cs: 1 }); y += 12;
 			});
 		}
@@ -241,10 +316,10 @@
 		// Price box, "Price on request" in the same style, "Sold" or "Reserved" instead of a price
 		var label = '';
 		var mode = s.price;
-		if (mode === 'show' || mode === 'request') {
-			if (work.status === 'sold') { label = 'Sold'; }
-			else if (work.status === 'reserved') { label = 'Reserved'; }
-			else if (mode === 'request') { label = 'Price on request'; }
+		if (work.status === 'sold' || work.status === 'reserved' || mode === 'show' || mode === 'request') {   // (21 Dec 2026) sold and reserved say so even when prices are left out
+			if (work.status === 'sold') { label = T.sold; }
+			else if (work.status === 'reserved') { label = T.reserved; }
+			else if (mode === 'request') { label = T.onRequest; }
 			else { label = str(work.price); }
 		}
 		if (label) {
@@ -253,8 +328,8 @@
 			b.rect(x, y, bw, bh, [0, 0, 0]);
 			b.text(label, x + 14, y + 9, { size: 13, color: [255, 255, 255] });
 			y += bh + 6;
-			if (work.status !== 'sold') {
-				b.text('Shipping not included', x, y, { size: 6.5, color: [150, 150, 150], cs: 0.3 });
+			if (work.status === 'available' && mode === 'show') {   // only under a real price
+				b.text(T.shipping, x, y, { size: 6.5, color: [150, 150, 150], cs: 0.3 });
 				y += 9;
 			}
 		}
@@ -313,10 +388,10 @@
 		var y = H * 0.34;
 		var studio = spacedUpper(studioName(s));
 		if (studio) {
-			b.textAt(studio, cx, y, { size: 8, color: [110, 110, 110], cs: 2.8, align: 'center' });
-			y += 34;
+			spacedLines(studio, 8, 2.8, W - 2 * MARGIN, 2).forEach(function (ln) { b.textAt(ln, cx, y, { size: 8, color: [110, 110, 110], cs: 2.8, align: 'center' }); y += 13; });
+			y += 21;
 		}
-		var msg = 'Thank you for spending time with these works. Contact the studio for availability, further images or a private viewing.';
+		var msg = T.thanks;
 		wrap(msg, 'times', 'italic', 13, Math.min(W - 2 * MARGIN, 380), 5).forEach(function (ln) {
 			b.textAt(ln, cx, y, { size: 13, font: 'times', style: 'italic', color: [60, 60, 60], align: 'center' }); y += 20;
 		});
@@ -383,16 +458,18 @@
 			drawPage(doc, Folio.layoutPage(settings, works, i));
 		}
 		doc.setProperties({
-			title: (str(settings.title) || 'Lookbook') + (str(settings.artist) ? ' · ' + str(settings.artist) : ''),
+			title: (str(settings.title) || T.lookbook) + (str(settings.artist) ? ' · ' + str(settings.artist) : ''),
 			author: str(settings.artist), creator: 'Folio'
 		});
 		return doc;
 	};
 
 	function fileName(settings) {
-		var base = str(settings.title) || str(settings.artist) || 'Lookbook';
+		var base = str(settings.title) || str(settings.artist);
 		base = base.replace(/[\\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
-		return 'Lookbook - ' + base + '.pdf';
+		if (base.length > 60) { base = base.slice(0, 60).replace(/\s+\S*$/, '').replace(/[\s.,;:\-]+$/, ''); }   // (21 Dec 2026) short names, never "Lookbook - Lookbook"
+		var word = T.lookbook;
+		return base && base !== word ? word + ' - ' + base + '.pdf' : word + '.pdf';
 	}
 	Folio.fileName = fileName;
 
@@ -480,7 +557,7 @@
 			};
 			img.onerror = function () {
 				URL.revokeObjectURL(url);
-				reject(new Error('This file could not be read as a picture.'));
+				reject(new Error(T.badPicture));
 			};
 			img.src = url;
 		});
@@ -502,7 +579,7 @@
 	/* ---------- Files chosen by the artist, including older .folio.json exports ---------- */
 	function clean(data) {
 		if (!data || data.folio !== 1 || !data.settings || typeof data.settings !== 'object' ||
-			Array.isArray(data.settings) || !Array.isArray(data.works)) { throw new Error('Invalid lookbook'); }
+			Array.isArray(data.settings) || !Array.isArray(data.works)) { throw new Error(T.badLookbook); }
 		var s = Folio.defaults(), d = data.settings;
 		Object.keys(s).forEach(function (k) {
 			if (typeof d[k] === 'string' || typeof d[k] === 'number') { s[k] = String(d[k]); }
@@ -515,12 +592,13 @@
 			/* Folio embeds its own JPEG copies. Never load an address supplied in a file. */
 			if (!w || typeof w.image !== 'string' || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+\/]*={0,2}$/.test(w.image) ||
 				!Number.isInteger(w.w) || !Number.isInteger(w.h) || Math.min(w.w, w.h) < 1 || Math.max(w.w, w.h) > MAX_SIDE) {
-				throw new Error('Invalid photograph');
+				throw new Error(T.badPhoto);
 			}
 			var n = Folio.newWork();
 			Object.keys(n).forEach(function (k) {
 				if (k !== 'id' && (typeof w[k] === 'string' || typeof w[k] === 'number')) { n[k] = w[k]; }
 			});
+			n.status = String(n.status).toLowerCase().trim();   // (21 Dec 2026) "SOLD" typed by hand stays sold
 			if (['available', 'sold', 'reserved'].indexOf(n.status) < 0) { n.status = 'available'; }
 			return n;
 		});
@@ -541,7 +619,7 @@
 		exportFile: function (settings, works) {
 			var blob = Folio.store.exportBlob(settings, works);
 			var a = document.createElement('a');
-			var base = str(settings.title) || str(settings.artist) || 'Lookbook';
+			var base = str(settings.title) || str(settings.artist) || T.lookbook;
 			var url = a.href = URL.createObjectURL(blob);
 			fileUrls.add(url);
 			a.download = base.replace(/[\\\/:*?"<>|]+/g, ' ').trim() + '.folio.json';
@@ -556,14 +634,12 @@
 			return new Promise(function (resolve, reject) {
 				var r = new FileReader();
 				r.onload = function () {
-					try {
-						var data = JSON.parse(r.result);
-						resolve(clean(data));
-					} catch (e) {
-						reject(new Error('This is not a Folio file.'));
-					}
+					var data;
+					try { data = JSON.parse(r.result); } catch (e) { reject(new Error(T.notFolio)); return; }
+					try { resolve(clean(data)); }
+					catch (e) { reject(new Error(e && e.message === T.badPhoto ? T.badPhoto : T.notFolio)); }   // (21 Dec 2026) say when only a photograph is the problem
 				};
-				r.onerror = function () { reject(new Error('This file could not be read.')); };
+				r.onerror = function () { reject(new Error(T.unreadable)); };
 				r.readAsText(file);
 			});
 		}

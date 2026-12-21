@@ -7,6 +7,7 @@
 	var F = window.Folio;
 	var root = document.querySelector('[data-fo]');
 	if (!F || !root) { return; }
+	var T = F.T;   // the words, English or Spanish (folio.js)
 
 	var SAMPLE_SETTINGS = {
 		artist: 'Alex Rowan', studio: 'Alex Rowan Studio', title: 'Gravity and Line', subtitle: 'Paintings',
@@ -24,6 +25,18 @@
 		return F.newWork({ title: a[0], height: String(a[1]), width: String(a[2]), price: a[3], image: a[4], w: a[5], h: a[6], description: a[7], medium: 'Oil on canvas', year: '2026' });
 	});
 
+	/* (21 Dec 2026) the Spanish page shows the sample in Spanish */
+	if (F.T.cover === 'Portada') {
+		SAMPLE_SETTINGS.studio = 'Estudio Alex Rowan'; SAMPLE_SETTINGS.title = 'Peso y línea'; SAMPLE_SETTINGS.subtitle = 'Pinturas';
+		SAMPLE_SETTINGS.intro = 'Seis pinturas hechas de peso, movimiento y lo irreversible de una línea final. Una selección privada de obra reciente entre fondos luminosos, pasajes abiertos e intervalos más oscuros.';
+		[['Clima de azafrán', 'Azafrán, cadmio y verde profundo caen sobre un fondo cálido de lino, mientras líneas blancas y negras cruzan la superficie con la urgencia de un pensamiento escrito a mano.'],
+		 ['La distancia entre', 'Pequeños grupos de rojo, ocre y salvia se mueven sobre un amplio campo crema, unidos por líneas que casi se tocan y luego siguen cada una su camino.'],
+		 ['Una carta abierta', 'Salvia y coral se asientan sobre un fondo gastado, como de papel, donde líneas en bucle y fragmentos de escritura flotan entre la nota privada y el recuerdo que se apaga.'],
+		 ['Sostenido en el margen', 'Carmesí, rosa y ocre se juntan en los bordes superior y derecho, y dejan un amplio fondo crema vivo de correcciones tenues y trazos inquietos.'],
+		 ['Agosto, todavía ardiendo', 'Amarillo y naranja florecen sobre un fondo mineral suave, llevados hacia abajo en chorreados luminosos y cruzados por rápidas líneas blancas que mantienen el calor en movimiento.'],
+		 ['El camino largo a casa', 'Sobre un amplio fondo turquesa, amarillos, naranjas y verticales oscuras suben y bajan mientras líneas blancas convierten la pintura en un mapa del regreso.']
+		].forEach(function (t, i) { SAMPLE_WORKS[i].title = t[0]; SAMPLE_WORKS[i].description = t[1]; SAMPLE_WORKS[i].medium = 'Óleo sobre lienzo'; });
+	}
 	var state = { settings: F.defaults(), works: [] };
 	var page = 0;
 	var $ = function (sel) { return root.querySelector(sel); };
@@ -32,7 +45,15 @@
 	var tAdd = $('[data-fo-add]');
 
 	function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-	function say(t) { msg.textContent = t || ''; }
+	function say(t, ok) { msg.textContent = t || ''; msg.classList.toggle('is-ok', !!ok); }
+	/* (21 Dec 2026) photo problems show under the Add photographs button, where the person just acted */
+	var addMsg = document.createElement('p');
+	addMsg.className = 'fo-msg fo-add-msg'; addMsg.setAttribute('role', 'alert');
+	var addRow = $('.fo-addrow'); if (addRow) { addRow.insertAdjacentElement('afterend', addMsg); }
+	function sayAdd(t) { addMsg.textContent = t || ''; addMsg.classList.remove('is-ok'); }
+	/* Leaving with work that is not in a saved Folio file asks first (the page keeps nothing by itself) */
+	var dirty = false;
+	window.addEventListener('beforeunload', function (e) { if (dirty && hasEdits()) { e.preventDefault(); e.returnValue = ''; } });
 
 	/* What the preview shows: the artist's own lookbook, or the sample until a photograph is added */
 	function shown() {
@@ -45,22 +66,29 @@
 	/* ---------- Preview, page by page ---------- */
 	var pv = $('[data-fo-preview]'), pvLabel = $('[data-fo-page]'), pvNote = $('[data-fo-sample]');
 	var pvPrev = $('[data-fo-prev]'), pvNext = $('[data-fo-next]'), sizeEl = $('[data-fo-size]');
+	pvLabel.setAttribute('aria-live', 'polite');
 	function drawPreview() {
 		var d = shown(), n = F.pageCount(d.w);
 		if (page > n - 1) { page = n - 1; }
 		pv.innerHTML = F.renderPreview(d.s, d.w, page);
-		pvLabel.textContent = (page === 0 ? 'Cover' : page === n - 1 ? 'Last page' : 'Work ' + page + ' of ' + (n - 2)) + ' · ' + (state.settings.paper === 'a4' ? 'A4' : 'US Letter') + ' · ' + (state.settings.orient === 'portrait' ? 'Portrait' : 'Landscape');
+		pvLabel.textContent = (page === 0 ? T.cover : page === n - 1 ? T.last : T.workOf.replace('%i', page).replace('%n', n - 2)) + ' · ' + (state.settings.paper === 'a4' ? 'A4' : T.letter) + ' · ' + (state.settings.orient === 'portrait' ? T.portrait : T.landscape);
 		pvPrev.disabled = page === 0; pvNext.disabled = page >= n - 1;
 		pvNote.hidden = !d.sample;
 		document.body.classList.toggle('fo-portrait', state.settings.orient === 'portrait');
-		sizeEl.textContent = state.works.length ? 'About ' + F.formatBytes(F.estimateSize(state.settings, state.works)) + ', small enough to email.' : '';
+		sizeEl.textContent = state.works.length ? T.size.replace('%s', F.formatBytes(F.estimateSize(state.settings, state.works))) : '';
 	}
-	pvPrev.addEventListener('click', function () { if (page > 0) { page--; drawPreview(); } });
-	pvNext.addEventListener('click', function () { page++; drawPreview(); });
+	pvPrev.addEventListener('click', function () { if (page > 0) { page--; drawPreview(); if (pvPrev.disabled) { pvNext.focus(); } } });
+	pvNext.addEventListener('click', function () { page++; drawPreview(); if (pvNext.disabled) { pvPrev.focus(); } });
+	/* (21 Dec 2026) each row of switches is named by its caption for screen readers */
+	root.querySelectorAll('.fo-step .fo-field > .fo-seg').forEach(function (g) {
+		var cap = g.parentNode.querySelector(':scope > span'); if (!cap) { return; }
+		g.setAttribute('role', 'group'); g.setAttribute('aria-label', cap.textContent);
+	});
 
 	/* A new session invalidates unfinished photo, file and PDF jobs. */
 	var generation = 0;
 	function changed(redrawList) {
+		dirty = true;
 		if (redrawList) { drawWorks(); }
 		drawPreview();
 	}
@@ -83,27 +111,27 @@
 	}
 
 	/* ---------- Step 2: the works ---------- */
-	var STATUS = [['available', 'Available'], ['reserved', 'Reserved'], ['sold', 'Sold']];
+	var STATUS = [['available', T.available], ['reserved', T.reserved], ['sold', T.sold]];
 	function workCard(w, i) {
-		var u = state.settings.unit === 'cm' ? 'cm' : 'in';
+		var u = state.settings.unit === 'cm' ? 'cm' : T.inch, nm = w.title || (T.work + ' ' + (i + 1));
 		var f = function (key, label, cls, attrs) {
 			return '<label class="fo-field' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><input type="text" autocomplete="off" data-w="' + key + '" value="' + esc(w[key]) + '"' + (attrs || '') + '></label>';
 		};
 		return '<li class="fo-work" data-id="' + w.id + '">' +
-			'<div class="fo-work-top"><img src="' + esc(w.image) + '" alt=""><div class="fo-work-head"><b>' + esc(w.title || 'Untitled') + '</b><span>Work ' + (i + 1) + ' of ' + state.works.length + '</span></div>' +
-			'<div class="fo-work-btns"><button type="button" data-move="-1" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>Up</button><button type="button" data-move="1" aria-label="Move down"' + (i === state.works.length - 1 ? ' disabled' : '') + '>Down</button><button type="button" data-remove>Remove</button></div></div>' +
+			'<div class="fo-work-top"><img src="' + esc(w.image) + '" alt=""><div class="fo-work-head"><b>' + esc(w.title || T.untitled) + '</b><span>' + T.workOf.replace('%i', i + 1).replace('%n', state.works.length) + '</span></div>' +
+			'<div class="fo-work-btns"><button type="button" data-move="-1" aria-label="' + esc(T.moveUp + ' ' + nm) + '"' + (i === 0 ? ' disabled' : '') + '>' + T.up + '</button><button type="button" data-move="1" aria-label="' + esc(T.moveDown + ' ' + nm) + '"' + (i === state.works.length - 1 ? ' disabled' : '') + '>' + T.down + '</button><button type="button" data-remove aria-label="' + esc(T.remove + ' ' + nm) + '">' + T.remove + '</button></div></div>' +
 			'<div class="fo-work-grid">' +
-			f('title', 'Title', 'fo-wide') + f('year', 'Year', '', ' inputmode="numeric"') + f('medium', 'Medium') +
-			f('height', 'Height, ' + u, '', ' inputmode="decimal"') + f('width', 'Width, ' + u, '', ' inputmode="decimal"') + f('depth', 'Depth, ' + u + ', optional', '', ' inputmode="decimal"') +
-			f('price', 'Price', '', ' placeholder="$3,400"') +
-			'<div class="fo-field"><span>Status</span><div class="fo-seg fo-seg3">' + STATUS.map(function (s) { return '<button type="button" data-status="' + s[0] + '" aria-pressed="' + (w.status === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div></div>' +
-			'<label class="fo-field fo-wide"><span>A few words about the work, optional</span><textarea rows="3" autocomplete="off" data-w="description">' + esc(w.description) + '</textarea></label>' +
+			f('title', T.title, 'fo-wide') + f('year', T.year, '', ' inputmode="numeric"') + f('medium', T.medium) +
+			f('height', T.height + ', ' + u, '', ' inputmode="decimal"') + f('width', T.width + ', ' + u, '', ' inputmode="decimal"') + f('depth', T.depth.replace('%u', u), '', ' inputmode="decimal"') +
+			f('price', T.price, '', ' placeholder="$3,400"') +
+			'<div class="fo-field"><span>' + T.status + '</span><div class="fo-seg fo-seg3" role="group" aria-label="' + esc(T.status + ', ' + nm) + '">' + STATUS.map(function (s) { return '<button type="button" data-status="' + s[0] + '" aria-pressed="' + (w.status === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div></div>' +
+			'<label class="fo-field fo-wide"><span>' + T.words + '</span><textarea rows="3" autocomplete="off" data-w="description">' + esc(w.description) + '</textarea></label>' +
 			'</div></li>';
 	}
 	function drawWorks() {
 		list.innerHTML = state.works.map(workCard).join('');
 		root.classList.toggle('fo-has-works', state.works.length > 0);
-		tAdd.textContent = state.works.length ? 'Add more photographs' : 'Add photographs';
+		tAdd.textContent = state.works.length ? T.addMore : T.addPhotos;
 	}
 	function findWork(el) {
 		var li = el.closest('.fo-work'); if (!li) { return null; }
@@ -114,41 +142,70 @@
 		var key = e.target.getAttribute('data-w'), f = findWork(e.target);
 		if (!key || !f) { return; }
 		f.w[key] = e.target.value;
-		if (key === 'title') { f.li.querySelector('.fo-work-head b').textContent = e.target.value || 'Untitled'; }
+		if (key === 'title') {
+			f.li.querySelector('.fo-work-head b').textContent = e.target.value || T.untitled;
+			var nm = e.target.value || (T.work + ' ' + (f.i + 1));   // button names follow the title as it is typed
+			f.li.querySelector('[data-move="-1"]').setAttribute('aria-label', T.moveUp + ' ' + nm);
+			f.li.querySelector('[data-move="1"]').setAttribute('aria-label', T.moveDown + ' ' + nm);
+			f.li.querySelector('[data-remove]').setAttribute('aria-label', T.remove + ' ' + nm);
+			f.li.querySelector('.fo-seg3').setAttribute('aria-label', T.status + ', ' + nm);
+		}
 		page = f.i + 1;
 		changed(false);
 	});
 	list.addEventListener('click', function (e) {
 		var b = e.target.closest('button'); if (!b) { return; }
 		var f = findWork(b); if (!f) { return; }
-		if (b.hasAttribute('data-status')) { f.w.status = b.getAttribute('data-status'); page = f.i + 1; changed(true); return; }
-		if (b.hasAttribute('data-remove')) { state.works.splice(f.i, 1); changed(true); return; }
+		if (b.hasAttribute('data-status')) {
+			f.w.status = b.getAttribute('data-status'); page = f.i + 1; changed(true);
+			var again = list.querySelector('[data-id="' + f.w.id + '"] [data-status="' + f.w.status + '"]'); if (again) { again.focus(); }
+			return;
+		}
+		if (b.hasAttribute('data-remove')) {
+			/* (21 Dec 2026) Remove can be undone, and focus lands on the next work (or Add photographs) */
+			var gone = state.works.splice(f.i, 1)[0], at = f.i; changed(true);
+			undoLast = function () {
+				state.works.splice(Math.min(at, state.works.length), 0, gone); page = at + 1; changed(true); sayAdd('');
+				var back = list.querySelector('[data-id="' + gone.id + '"] [data-remove]'); if (back) { back.focus(); }
+			};
+			addMsg.innerHTML = ''; addMsg.classList.add('is-ok');
+			addMsg.appendChild(document.createTextNode(T.removed.replace('%s', gone.title || T.untitled) + ' '));
+			var u = document.createElement('button'); u.type = 'button'; u.className = 'fo-link'; u.textContent = T.undo;
+			u.addEventListener('click', function () { if (undoLast) { undoLast(); undoLast = null; } });
+			addMsg.appendChild(u);
+			var nextBtn = list.querySelectorAll('[data-remove]')[Math.min(at, state.works.length - 1)];
+			(nextBtn || $('[data-fo-photos]')).focus();
+			return;
+		}
 		var to = f.i + Number(b.getAttribute('data-move'));
 		if (to < 0 || to >= state.works.length) { return; }
 		state.works.splice(to, 0, state.works.splice(f.i, 1)[0]); page = to + 1; changed(true);
 		var moved = list.querySelector('[data-id="' + f.w.id + '"] [data-move="' + b.getAttribute('data-move') + '"]');
-		if (moved && !moved.disabled) { moved.focus(); }
+		var other = list.querySelector('[data-id="' + f.w.id + '"] [data-move="' + (-Number(b.getAttribute('data-move'))) + '"]');
+		if (moved && !moved.disabled) { moved.focus(); } else if (other) { other.focus(); }
 	});
 
+	var undoLast = null;
 	var picker = $('[data-fo-photos]');
 	picker.addEventListener('change', function () {
 		var files = Array.prototype.slice.call(picker.files || []);
 		picker.value = '';
 		if (!files.length) { return; }
-		say('Adding ' + files.length + (files.length === 1 ? ' photograph' : ' photographs') + '…');
+		sayAdd(T.adding.replace('%n', files.length).replace('%s', files.length === 1 ? T.photo1 : T.photoN)); var bad = [];
 		var first = state.works.length, job = generation;
+		say('');
 		files.reduce(function (p, file) {
 			return p.then(function () {
 				if (job !== generation) { return; }
 				return F.workFromFile(file).then(function (w) {
 					if (job === generation) { state.works.push(w); }
 				}, function () {
-					if (job === generation) { say(file.name + ' could not be read. Use a JPEG or PNG.'); }
+					if (job === generation) { bad.push(file.name); }
 				});
 			});
 		}, Promise.resolve()).then(function () {
 			if (job !== generation) { return; }
-			if (msg.textContent.indexOf('could not') < 0) { say(''); }
+			sayAdd(bad.length ? T.unread.replace('%s', bad.join(', ')) : '');
 			page = first + 1; changed(true);
 		});
 	});
@@ -175,41 +232,44 @@
 		ask.hidden = true; clear.setAttribute('aria-expanded', 'false');
 		state = data || { settings: F.defaults(), works: [] };
 		page = 0;
-		say(''); fillSettings(); changed(true);
+		say(''); sayAdd(''); undoLast = null; fillSettings(); changed(true); dirty = false;
 	}
 	printBtn.addEventListener('click', async function () {
-		if (!state.works.length) { say('Add at least one photograph first.'); picker.focus(); return; }
+		if (!state.works.length) { say(T.needPhoto); return; }
 		var current = generation;
 		printBtn.disabled = true;
 		say('');
 		try { await F.print(state.settings, state.works); }
 		catch (e) {
-			if (current === generation) say('The print window could not open. Download the PDF to print your lookbook.');
+			if (current === generation) say(T.noPrint);
 		} finally {
 			if (current === generation) printBtn.disabled = false;
 		}
 	});
 	dl.addEventListener('click', function () {
-		if (!state.works.length) { say('Add at least one photograph first.'); picker.focus(); return; }
-		dl.disabled = true; dl.textContent = 'Making the PDF';
+		if (!state.works.length) { say(T.needPhoto); return; }
+		var hadFocus = document.activeElement === dl;
+		dl.disabled = true; dl.textContent = T.making;
 		pdfTimer = setTimeout(function () {
-			try { F.download(state.settings, state.works); say(''); }
-			catch (e) { say('The PDF could not be made. Save a Folio file before refreshing the page.'); }
+			try { F.download(state.settings, state.works); say(T.downloading, true); }
+			catch (e) { say(T.noPdf); }
 			dl.disabled = false; dl.textContent = dlLabel;
+			if (hadFocus) { dl.focus(); }
 		}, 30);
 	});
 	$('[data-fo-export]').addEventListener('click', function () {
-		if (!hasEdits()) { say('Add your details or a photograph first.'); return; }
-		F.store.exportFile(state.settings, state.works); say('');
+		if (!hasEdits()) { say(T.nothingToSave); return; }
+		F.store.exportFile(state.settings, state.works); dirty = false; say(T.saved, true);
 	});
 	opener.addEventListener('change', function () {
 		var file = opener.files && opener.files[0]; opener.value = '';
 		if (!file) { return; }
+		say('');
 		var job = generation;
 		F.store.importFile(file).then(function (d) {
 			if (job !== generation) { return; }
-			if (hasEdits() && !window.confirm('Open this Folio file and replace the current lookbook? Unsaved changes will be lost.')) { return; }
-			startSession(d);
+			if (hasEdits() && dirty && !window.confirm(T.replace)) { return; }
+			startSession(d); dirty = false;
 		}, function (e) { if (job === generation) { say(e.message); } });
 	});
 	function cancelClear() {

@@ -33,18 +33,18 @@
 .fo-field input,.fo-field textarea{font:inherit;font-size:17px;padding:13px 15px;min-height:50px;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
 .fo-field textarea{min-height:0;line-height:1.45;resize:vertical}
 .fo-field input::placeholder,.fo-field textarea::placeholder{color:#AEAEB2;opacity:1}
-.fo-field input:focus-visible,.fo-field textarea:focus-visible{outline:3px solid rgba(176,64,13,.3);outline-offset:0;border-color:var(--accent)}
-.fo-seg{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;background:#E8E8ED;border-radius:12px}
-.fo-seg3{grid-template-columns:1fr 1fr 1fr}
-.fo-seg button{font:inherit;font-size:15px;font-weight:600;min-height:42px;padding:0 8px;border-radius:9px;border:0;background:transparent;color:#515154;cursor:pointer;white-space:nowrap}
+.fo-field input:focus-visible,.fo-field textarea:focus-visible{outline:3px solid rgba(176,64,13,.75);outline-offset:0;border-color:var(--accent)}
+.fo-seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px;padding:3px;background:#E8E8ED;border-radius:12px}
+.fo-seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fo-seg button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 8px;border-radius:9px;border:0;background:transparent;color:#515154;cursor:pointer;white-space:nowrap}
 .fo-seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
-.fo-seg button:focus-visible{outline:3px solid rgba(176,64,13,.3);outline-offset:1px}
+.fo-seg button:focus-visible{outline:3px solid rgba(176,64,13,.75);outline-offset:1px}
 .fo-addrow{display:flex;align-items:center;gap:20px}
 .fo-addrow p{font-size:15px;line-height:1.4;color:var(--mute);max-width:300px}
 .fo-add{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:#fff;font-size:16px;font-weight:600;min-height:48px;padding:0 20px 0 18px;border-radius:12px;cursor:pointer;box-shadow:0 2px 0 #000,inset 0 1px 0 #2A2A30}
 .fo-add::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(176,64,13,.22)}
 .fo-add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-.fo-add:focus-within{outline:3px solid rgba(176,64,13,.35);outline-offset:3px}
+.fo-add:focus-within{outline:3px solid rgba(176,64,13,.75);outline-offset:3px}
 .fo-unit{margin-top:22px;max-width:calc(50% - 9px)}
 .fo-works{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:14px}
 .fo-works:empty{display:none}
@@ -55,13 +55,13 @@
 .fo-work-head b{font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fo-work-head span{font-size:14px;color:var(--mute)}
 .fo-work-btns{display:grid;grid-template-columns:repeat(3,76px);gap:6px;flex:none}
-.fo-work-btns button{font:inherit;font-size:14px;font-weight:600;height:34px;border:0;border-radius:9px;background:#E8E8ED;color:var(--ink);cursor:pointer}
+.fo-work-btns button{font:inherit;font-size:14px;font-weight:600;height:44px;border:0;border-radius:9px;background:#E8E8ED;color:var(--ink);cursor:pointer}
 .fo-work-btns button:disabled{color:#C7C7CC;cursor:default}
 @media (hover:hover){.fo-work-btns button:not(:disabled):hover{background:#DCDCE1}}
 .fo-work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid #EDEDF0}
 .fo-work-grid .fo-wide{grid-column:1/-1}
 .fo-work-grid .fo-field input,.fo-work-grid .fo-field textarea{font-size:16px;min-height:44px;padding:10px 12px;border-radius:10px}
-.fo-work-grid .fo-seg button{min-height:36px;font-size:14px}
+.fo-work-grid .fo-seg button{min-height:44px;font-size:14px}
 .fo-work-grid .fo-field:has(.fo-seg3){grid-column:span 2}
 .fo-get{display:flex;flex-direction:column;gap:14px;padding-top:30px;border-top:1px solid var(--line)}
 .sg-go{display:flex;align-items:center;gap:22px}
@@ -75,12 +75,12 @@
 .fo-link input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .fo-link.armed{color:var(--red);text-decoration-color:var(--red)}
 @media (hover:hover){.fo-link:hover{text-decoration-color:currentColor}}
-.fo-link:focus-visible,.fo-link:focus-within{outline:3px solid rgba(176,64,13,.3);outline-offset:2px;border-radius:3px}
+.fo-link:focus-visible,.fo-link:focus-within{outline:3px solid rgba(176,64,13,.75);outline-offset:2px;border-radius:3px}
 .fo-preview-col{position:sticky;top:24px}
 .fo-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px}
 .fo-preview-bar p{font-size:14px;font-weight:500;color:#515154}
 .fo-pager{display:grid;grid-template-columns:repeat(2,84px);gap:6px}
-.fo-pager button{font:inherit;font-size:14px;font-weight:600;height:34px;border:0;border-radius:9px;background:#E8E8ED;color:var(--ink);cursor:pointer}
+.fo-pager button{font:inherit;font-size:14px;font-weight:600;height:44px;border:0;border-radius:9px;background:#E8E8ED;color:var(--ink);cursor:pointer}
 .fo-pager button:disabled{color:#C7C7CC;cursor:default}
 @media (hover:hover){.fo-pager button:not(:disabled):hover{background:#DCDCE1}}
 .fo-preview{margin-top:8px;background:#E8E8ED;border-radius:28px;padding:32px;display:flex;align-items:center;justify-content:center;min-height:420px}
@@ -118,3 +118,10 @@
 @media(max-width:359px){.app-folio header nav{gap:10px;font-size:14px}}
 #fo-confirm .fo-link{display:inline-flex;align-items:center;min-height:40px;padding-inline:6px}
 #fo-confirm{color:#515154}
+.fo-msg.is-ok{color:var(--ink)}
+.fo-add-msg{margin:10px 0 0}
+.fo-add-msg .fo-link{color:var(--ink)}
+@media (pointer:coarse){.fo-keep .fo-link{display:inline-flex;align-items:center;min-height:44px}}
+@media (pointer:coarse){.fo-add-msg .fo-link{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}}
+.fo-keep .nw{white-space:nowrap}
+@media(max-width:560px){.fo-keep:has(.dot){display:flex;flex-wrap:wrap;column-gap:22px}.fo-keep .dot{display:none}}
