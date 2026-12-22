@@ -36,10 +36,12 @@ Read the [step-by-step guide](https://unfunded.ai/folio/setup/).
 
 ## What is here
 
-`index.html` is the lookbook maker on its own. `folio.js` and `folio-app.js` make the preview and the PDF, with [jsPDF](https://github.com/parallax/jsPDF) (MIT). `assets/print.js` uses the same page layout for direct printing. The sample pictures show a made-up artist.
+`index.html` is the lookbook maker on its own. `folio.js` and `folio-app.js` make the preview and the PDF, with [jsPDF](https://github.com/parallax/jsPDF) (MIT). `assets/print.js` uses the same page layout for direct printing. The sample pictures show a made-up artist and were made with AI.
+
+On unfunded.ai itself, Cloudflare counts page views, without cookies, and opening Folio, making a PDF and printing each ask for one empty address (`/opened/folio`, `/count/folio-pdf`, `/count/folio-print`), so they can be counted. Nothing you typed is in it. A copy anywhere else does neither. How unfunded.ai counts: [Privacy](https://unfunded.ai/license/#privacy).
 
 ---
 
 <p align="center"><a href="https://unfunded.ai/folio/"><b>unfunded.ai/folio</b></a> · <a href="https://unfunded.ai/apps/">All the apps</a> · <a href="https://unfunded.ai/journal/">Journal</a> · <a href="LICENSE">License</a></p>
 
-<p align="center">Free for artists (PolyForm Noncommercial 1.0.0, with one added permission): use it to show and sell your own work; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://unfunded.ai"><b>unfunded.ai</b></a>. Real software by one person.</p>
+<p align="center">Free for artists (PolyForm Noncommercial 1.0.0, with one added permission): use it to show and sell your own work; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://unfunded.ai"><b>unfunded.ai</b></a>. Real software by one person. AI writes the code: <a href="https://unfunded.ai/about/">how it is made</a>.</p>

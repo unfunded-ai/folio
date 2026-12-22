@@ -239,19 +239,23 @@
 		var current = generation;
 		printBtn.disabled = true;
 		say('');
-		try { await F.print(state.settings, state.works); }
+		try { useCount('count/folio-print'); await F.print(state.settings, state.works); }
 		catch (e) {
 			if (current === generation) say(T.noPrint);
 		} finally {
 			if (current === generation) printBtn.disabled = false;
 		}
 	});
+	// unfunded.ai counts openings, PDFs and prints: the page asks for one empty address, and nothing you typed is in it.
+	// Only on unfunded.ai: a copy of this app anywhere else counts nothing.
+	function useCount(w){if(/(^|\.)unfunded\.ai$/.test(location.hostname))try{new Image().src='/'+w;}catch(e){}}
+	useCount('opened/folio');
 	dl.addEventListener('click', function () {
 		if (!state.works.length) { say(T.needPhoto); return; }
 		var hadFocus = document.activeElement === dl;
 		dl.disabled = true; dl.textContent = T.making;
 		pdfTimer = setTimeout(function () {
-			try { F.download(state.settings, state.works); say(T.downloading, true); }
+			try { F.download(state.settings, state.works); say(T.downloading, true); useCount('count/folio-pdf'); }
 			catch (e) { say(T.noPdf); }
 			dl.disabled = false; dl.textContent = dlLabel;
 			if (hadFocus) { dl.focus(); }
